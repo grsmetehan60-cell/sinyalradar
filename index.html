@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SinyalRadar | Ücretsiz Akıllı Fiyat Takibi ve Piyasa Radarı</title>
+    
+    <!--
+    ================================================================================
+    GOOGLE SEARCH CONSOLE DOĞRULAMA KODU:
+    Aşağıdaki satırın yorumunu kaldırarak Google Search Console'dan aldığınız doğrulama
+    meta etiketini buraya ekleyebilirsiniz:
+    
+    <meta name="google-site-verification" content="BURAYA_GSC_DOGRULAMA_KODUNUZU_YAPISTIRIN" />
+    ================================================================================
+    -->
+
+    <meta name="description" content="SinyalRadar - Hem alıcılar için en avantajlı fiyatları listeleyen hem de satıcılar için anlık piyasa fiyatlarını takip eden ücretsiz akıllı fiyat analiz platformu.">
+    <meta name="keywords" content="fiyat takibi, piyasa fiyatları, indirim alarmı, trendyol fiyat geçmişi, hepsiburada fiyat takip, mağaza fiyat karşılaştırma, akıllı alışveriş">
+    <meta name="author" content="SinyalRadar">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph / Sosyal Medya -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="SinyalRadar | Ücretsiz Akıllı Fiyat Takibi">
+    <meta property="og:description" content="Trendyol ve Hepsiburada mağaza fiyatlarını anlık karşılaştırın, 30 günlük fiyat grafiğini inceleyin ve ücretsiz fiyat alarmı kurun.">
+    <meta property="og:url" content="https://sinyalradar.com">
+    <meta property="og:site_name" content="SinyalRadar">
+
+    <!-- Favicon (Dinamik SVG Radar) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 3v9l6 3'/><circle cx='12' cy='12' r='2' fill='%232563eb'/></svg>">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        radar: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Yumuşak kaydırma ve özel scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Radar Dalga Animasyonu */
+        @keyframes radar-pulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 14px rgba(37, 99, 235, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+            }
+        }
+        .radar-beacon {
+            animation: radar-pulse 2.2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- ========================================================================= -->
+    <!-- ÜST BİLGİ VE NAVİGASYON -->
+    <!-- ========================================================================= -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            
+            <!-- Logo & Marka -->
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform duration-200">
+                    <!-- Radar İkonu -->
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" stroke-width="2"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v9l6 3"/>
+                        <circle cx="12" cy="12" r="2.5" fill="white" stroke="none"/>
+                    </svg>
+                    <span class="absolute -top-1 -right-1 flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                    </span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl font-bold tracking-tight text-slate-900">Sinyal<span class="text-blue-600">Radar</span></span>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Ücretsiz Beta
+                        </span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 leading-none hidden sm:block">Akıllı Fiyat & Piyasa Radarı</p>
+                </div>
+            </a>
+
+            <!-- Sağ Hızlı İşlemler -->
+            <div class="flex items-center gap-3">
+                <a href="#nasil-calisir" class="hidden md:inline-flex text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+                    Nasıl Çalışır?
+                </a>
+                <a href="#piyasa-verileri" class="hidden md:inline-flex text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+                    Piyasa Fiyatları
+                </a>
+                <button id="open-alarms-btn" class="relative inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+                    <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+                    </svg>
+                    <span>Fiyat Alarmlarım</span>
+                    <span id="alarm-count-badge" class="hidden bg-blue-600 text-white text-[11px] font-bold px-1.5 py-0.2 rounded-full min-w-[18px] text-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- HERO / ARAMA BÖLÜMÜ -->
+    <!-- ========================================================================= -->
+    <main class="flex-grow">
+        <section class="relative pt-10 pb-12 sm:pt-14 sm:pb-16 bg-gradient-to-b from-white via-slate-50 to-slate-100/70 border-b border-slate-200/80">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                
+                <!-- Üst Bilgi Rozeti -->
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-medium mb-6">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                    <span>Tüm Kullanıcılar İçin %100 Ücretsiz Beta Sürümü</span>
+                </div>
+
+                <!-- Ana Başlık -->
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+                    Piyasa Fiyatlarını Anlık Yakalayın, <br class="hidden sm:inline" />
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">En Doğru Sinyali Alın</span>
+                </h1>
+
+                <!-- Alt Açıklama: Hem Alıcılar Hem Satıcılar İçin -->
+                <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+                    Alıcılar için en avantajlı fiyatları anında bulun; satıcılar için tüm mağazaların güncel piyasa fiyatlarını tek ekranda analiz edin.
+                </p>
+
+                <!-- URL Arama / Analiz Kutusu -->
+                <div class="bg-white p-2.5 sm:p-3 rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-200 max-w-3xl mx-auto transition-all focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
+                    <form id="search-form" class="flex flex-col sm:flex-row items-stretch gap-2">
+                        <div class="relative flex-grow flex items-center">
+                            <span class="absolute left-3.5 text-slate-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                                </svg>
+                            </span>
+                            <input 
+                                type="url" 
+                                id="product-url-input" 
+                                placeholder="Trendyol veya Hepsiburada ürün linkini buraya yapıştırın..." 
+                                class="w-full pl-11 pr-10 py-3 text-sm sm:text-base bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none"
+                                required
+                            >
+                            <button 
+                                type="button" 
+                                id="clear-input-btn" 
+                                class="hidden absolute right-3 text-slate-400 hover:text-slate-600 p-1"
+                                title="Temizle"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <button 
+                            type="submit" 
+                            id="submit-btn" 
+                            class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm sm:text-base rounded-xl transition-all shadow-md shadow-blue-500/25 whitespace-nowrap"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <span>Fiyatları Analiz Et</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Desteklenen Platformlar ve Hızlı Demo Butonları -->
+                <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 text-xs text-slate-500">
+                    <span class="font-medium text-slate-600">Örnek Demo Ürünler:</span>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" class="demo-chip px-2.5 py-1 bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded-lg border border-slate-200 transition-colors shadow-sm" data-product="airfryer">
+                            🍟 Philips Airfryer XXL
+                        </button>
+                        <button type="button" class="demo-chip px-2.5 py-1 bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded-lg border border-slate-200 transition-colors shadow-sm" data-product="airpods">
+                            🎧 AirPods Pro 2
+                        </button>
+                        <button type="button" class="demo-chip px-2.5 py-1 bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded-lg border border-slate-200 transition-colors shadow-sm" data-product="dyson">
+                            🌀 Dyson V15 Dikey
+                        </button>
+                        <button type="button" class="demo-chip px-2.5 py-1 bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded-lg border border-slate-200 transition-colors shadow-sm" data-product="xiaomi">
+                            🤖 Xiaomi Robot S10+
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Platform İpuçları -->
+                <div class="mt-4 flex items-center justify-center gap-4 text-xs text-slate-400">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                        Trendyol Uyumlu
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        Hepsiburada Uyumlu
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Anlık Piyasa Fiyatları
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- YÜKLENİYOR DURUMU -->
+        <!-- ========================================================================= -->
+        <section id="loading-section" class="hidden py-16">
+            <div class="max-w-md mx-auto text-center px-4">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 mb-4 radar-beacon">
+                    <svg class="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-1">Piyasa Fiyatları Taranıyor...</h3>
+                <p class="text-sm text-slate-500">Tüm mağazalar ve satıcılar kontrol ediliyor, geçmiş fiyat verileri analiz ediliyor.</p>
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- ANALİZ SONUÇLARI BÖLÜMÜ (SEÇİLEN ÜRÜN) -->
+        <!-- ========================================================================= -->
+        <section id="result-section" class="py-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Ürün Özet Kartı -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 mb-8">
+                    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                        
+                        <!-- Görsel ve Başlık Bilgisi -->
+                        <div class="flex items-start sm:items-center gap-4 sm:gap-6">
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-slate-200 p-2 bg-slate-50 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                                <img id="product-image" src="" alt="Ürün Görseli" class="max-w-full max-h-full object-contain">
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                    <span id="product-platform-badge" class="px-2 py-0.5 rounded text-xs font-semibold bg-orange-100 text-orange-800">
+                                        Trendyol
+                                    </span>
+                                    <span id="product-category" class="text-xs text-slate-500 font-medium">
+                                        Mutfak Elektroniği
+                                    </span>
+                                    <span class="text-xs text-slate-400">•</span>
+                                    <span id="product-brand" class="text-xs font-semibold text-slate-700">
+                                        Philips
+                                    </span>
+                                </div>
+                                <h2 id="product-title" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                                    Philips HD9650/90 XXL Airfryer Fritöz
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <span>Son güncelleme: <span id="last-update-time">Az önce</span></span>
+                                    <span class="text-slate-300">|</span>
+                                    <span>Taranan Satıcı: <span id="seller-count" class="font-semibold text-slate-700">5</span> mağaza</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Fiyat Özeti & Alarm Butonu -->
+                        <div class="flex flex-wrap sm:flex-nowrap items-center gap-4 w-full lg:w-auto pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-100 justify-between lg:justify-end">
+                            <div>
+                                <p class="text-xs text-slate-500 font-medium">Mevcut En Uygun Fiyat</p>
+                                <div class="flex items-baseline gap-2">
+                                    <span id="product-best-price" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">
+                                        5.499 TL
+                                    </span>
+                                    <span id="price-change-badge" class="inline-flex items-center text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                        ▼ %7 İndirimli
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-0.5">En yüksek piyasa fiyatı: <span id="product-max-price" class="line-through text-slate-500">6.199 TL</span></p>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button id="create-alarm-btn" class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm rounded-xl transition-all shadow-md shadow-blue-500/20">
+                                    <svg class="w-4 h-4 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+                                    </svg>
+                                    <span>Fiyat Alarmı Kur</span>
+                                </button>
+                                <a id="product-outlink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition-colors">
+                                    <span>Ürüne Git</span>
+                                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                    </svg>
+                                </a>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- İki Kolonlu Panel: Grafik & Özet Kartlar -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                    
+                    <!-- Sol Kolon: 30 Günlük Fiyat Grafiği (2 Kolon Genişlik) -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
+                                    </svg>
+                                    Son 30 Günlük Piyasa Fiyat Geçmişi
+                                </h3>
+                                <p class="text-xs text-slate-500">Tüm piyasa fiyatlarının tarihsel değişim eğrisi</p>
+                            </div>
+
+                            <!-- Zaman Aralığı Filtreleri -->
+                            <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
+                                <button type="button" class="chart-range-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition-colors" data-days="7">7 Gün</button>
+                                <button type="button" class="chart-range-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition-colors" data-days="14">14 Gün</button>
+                                <button type="button" class="chart-range-btn px-2.5 py-1 rounded-md bg-white text-blue-700 shadow-sm font-semibold" data-days="30">30 Gün</button>
+                            </div>
+                        </div>
+
+                        <!-- Canvas Grafik -->
+                        <div class="relative h-64 sm:h-72 w-full">
+                            <canvas id="priceHistoryChart"></canvas>
+                        </div>
+
+                        <!-- Grafik Altı İstatistikleri -->
+                        <div class="grid grid-cols-3 gap-2 pt-4 mt-4 border-t border-slate-100 text-center">
+                            <div class="p-2 rounded-lg bg-slate-50">
+                                <span class="text-[11px] text-slate-500 block">En Düşük Fiyat (30 Gün)</span>
+                                <span id="stat-min-price" class="text-sm font-bold text-emerald-600">5.499 TL</span>
+                            </div>
+                            <div class="p-2 rounded-lg bg-slate-50">
+                                <span class="text-[11px] text-slate-500 block">Ortalama Piyasa Fiyatı</span>
+                                <span id="stat-avg-price" class="text-sm font-bold text-slate-700">5.790 TL</span>
+                            </div>
+                            <div class="p-2 rounded-lg bg-slate-50">
+                                <span class="text-[11px] text-slate-500 block">En Yüksek Fiyat (30 Gün)</span>
+                                <span id="stat-max-price" class="text-sm font-bold text-rose-600">6.199 TL</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sağ Kolon: Fiyat Analizi ve Sinyal İpuçları -->
+                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-base font-bold text-slate-900">SinyalRadar Değerlendirmesi</h3>
+                                <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800">
+                                    Alım Sinyali
+                                </span>
+                            </div>
+
+                            <!-- Sinyal Skoru -->
+                            <div class="p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-blue-50 border border-emerald-100 mb-5">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-semibold text-slate-700">Piyasa Fiyat Avantajı</span>
+                                    <span class="text-sm font-bold text-emerald-700">%92 Çok Uygun</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                                    <div class="bg-emerald-500 h-2 rounded-full" style="width: 92%"></div>
+                                </div>
+                                <p class="text-xs text-slate-600 mt-2">
+                                    Mevcut fiyat, son 30 günün ortalama piyasa fiyatının altında seyrediyor.
+                                </p>
+                            </div>
+
+                            <!-- Bilgilendirici İpuçları -->
+                            <div class="space-y-3 text-xs text-slate-600">
+                                <div class="flex items-start gap-2.5">
+                                    <div class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                        ✓
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Alıcılar İçin Öneri</p>
+                                        <p class="text-slate-500 mt-0.5">En uygun fiyatlı mağazada stoklar sınırlı görünüyor; sepete ekleyip değerlendirebilirsiniz.</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-2.5">
+                                    <div class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                        ⚡
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Satıcılar İçin Piyasa Notu</p>
+                                        <p class="text-slate-500 mt-0.5">Piyasa fiyat aralığı daralmış durumda; mağaza fiyat dengesini korumak için sepet indirimleri incelenebilir.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hızlı Alarm Oluşturma Kutucuğu -->
+                        <div class="mt-6 pt-5 border-t border-slate-100">
+                            <button id="trigger-alarm-modal-btn" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium rounded-xl transition-colors flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+                                </svg>
+                                <span>Bu Ürün İçin Fiyat Alarmı Ayarla</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ========================================================================= -->
+                <!-- MAĞAZA VE SATICI FİYAT KARŞILAŞTIRMA TABLOSU -->
+                <!-- ========================================================================= -->
+                <div id="piyasa-verileri" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden mb-8">
+                    <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                                Mağaza ve Satıcı Fiyat Karşılaştırması
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Tüm mağazaların ve pazar yeri satıcılarının güncel piyasa fiyatları</p>
+                        </div>
+
+                        <!-- Filtreleme ve Sıralama -->
+                        <div class="flex items-center gap-2 self-end sm:self-auto">
+                            <label for="sort-select" class="text-xs text-slate-500">Sırala:</label>
+                            <select id="sort-select" class="text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                <option value="price-asc">En Düşük Fiyat</option>
+                                <option value="price-desc">En Yüksek Fiyat</option>
+                                <option value="rating-desc">En Yüksek Satıcı Puanı</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Tablo İçeriği -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-50/80 text-slate-500 font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th scope="col" class="py-3 px-4 sm:px-6">Mağaza / Satıcı</th>
+                                    <th scope="col" class="py-3 px-4">Platform</th>
+                                    <th scope="col" class="py-3 px-4">Satıcı Puanı</th>
+                                    <th scope="col" class="py-3 px-4">Kargo Durumu</th>
+                                    <th scope="col" class="py-3 px-4">Piyasa Fiyatı</th>
+                                    <th scope="col" class="py-3 px-4 sm:px-6 text-right">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sellers-table-body" class="divide-y divide-slate-100">
+                                <!-- Dinamik JS ile doldurulacak -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="p-3 bg-slate-50/70 border-t border-slate-100 text-center text-xs text-slate-500">
+                        Piyasa fiyatları düzenli aralıklarla kontrol edilmektedir. Fiyatlar mağazaların sepet indirimlerine göre değişiklik gösterebilir.
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- KAYITLI FİYAT ALARMLARIM (LOCALSTORAGE) -->
+        <!-- ========================================================================= -->
+        <section id="alarms-section" class="py-8 bg-slate-100/60 border-t border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+                            </svg>
+                            Kayıtlı Fiyat Alarmlarım
+                        </h2>
+                        <p class="text-xs text-slate-500">Tarayıcı hafızanızda (localStorage) saklanan aktif fiyat takipleriniz</p>
+                    </div>
+                    <span id="saved-alarms-badge" class="text-xs font-semibold px-2.5 py-1 bg-white border border-slate-200 text-slate-700 rounded-lg">
+                        0 Aktif Alarm
+                    </span>
+                </div>
+
+                <!-- Alarm Kartları Konteyneri -->
+                <div id="alarms-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Dinamik JS ile doldurulacak -->
+                </div>
+
+                <!-- Boş Durum (Eğer alarm yoksa) -->
+                <div id="no-alarms-state" class="text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 p-8">
+                    <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800">Henüz Kayıtlı Fiyat Alarmınız Yok</h3>
+                    <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-4">
+                        Beğendiğiniz bir üründe istediğiniz hedef fiyata ulaşıldığında haberdar olmak için yukarıdaki "Fiyat Alarmı Kur" butonunu kullanabilirsiniz.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================================= -->
+        <!-- NASIL ÇALIŞIR & BİLGİ BÖLÜMÜ (HEM ALICI HEM SATICI İÇİN) -->
+        <!-- ========================================================================= -->
+        <section id="nasil-calisir" class="py-16 bg-white border-t border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <span class="text-xs font-bold text-blue-600 tracking-wider uppercase bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+                        Şeffaf & Sade
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
+                        SinyalRadar Nasıl Çalışır?
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-2">
+                        Pazar yerlerindeki ürünlerin gerçek piyasa fiyatlarını şeffaf bir şekilde ortaya koyuyoruz.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    
+                    <!-- Adım 1 -->
+                    <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-6 relative hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg mb-4 shadow-md shadow-blue-500/20">
+                            1
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900 mb-2">Ürün Linkini Yapıştırın</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Trendyol veya Hepsiburada üzerinde incelediğiniz herhangi bir ürünün bağlantısını arama kutusuna yapıştırın veya demo ürünlerimizi test edin.
+                        </p>
+                    </div>
+
+                    <!-- Adım 2 -->
+                    <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-6 relative hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg mb-4 shadow-md shadow-indigo-500/20">
+                            2
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900 mb-2">Piyasa Fiyatlarını Görün</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Sistem saniyeler içinde tüm mağazaların ve pazar yeri satıcılarının güncel listelemelerini ve son 30 günlük fiyat değişim geçmişini listeler.
+                        </p>
+                    </div>
+
+                    <!-- Adım 3 -->
+                    <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-6 relative hover:shadow-md transition-shadow">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg mb-4 shadow-md shadow-emerald-500/20">
+                            3
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900 mb-2">Ücretsiz Alarm Oluşturun</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Ürün için dilediğiniz hedef fiyatı belirleyin. Tarayıcınızda kayıt altına alınan ücretsiz alarmınız ile doğru zamanda en avantajlı alımı yapın.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Alıcılar ve Satıcılar İçin İkili Kılavuz -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12">
+                    
+                    <!-- Alıcılar İçin Kart -->
+                    <div class="p-6 rounded-2xl bg-gradient-to-br from-blue-50/50 to-white border border-blue-100">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="p-2 rounded-lg bg-blue-100 text-blue-700">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                                </svg>
+                            </span>
+                            <h4 class="text-base font-bold text-slate-900">Alıcılar ve Tüketiciler İçin</h4>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-2">
+                            <li class="flex items-center gap-2">
+                                <span class="text-blue-600 font-bold">✓</span>
+                                Sahte indirim tuzaklarına düşmeyin; ürünün 30 günlük gerçek dip fiyatını görün.
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="text-blue-600 font-bold">✓</span>
+                                Aynı ürünün farklı mağazalardaki fiyat farklarını tek tabloda karşılaştırın.
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="text-blue-600 font-bold">✓</span>
+                                Üyelik gerekmeden tarayıcı hafızanızda fiyat alarmları biriktirin.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Satıcılar İçin Kart -->
+                    <div class="p-6 rounded-2xl bg-gradient-to-br from-indigo-50/50 to-white border border-indigo-100">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="p-2 rounded-lg bg-indigo-100 text-indigo-700">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                </svg>
+                            </span>
+                            <h4 class="text-base font-bold text-slate-900">E-Ticaret Satıcıları İçin</h4>
+                        </div>
+                        <ul class="text-xs text-slate-600 space-y-2">
+                            <li class="flex items-center gap-2">
+                                <span class="text-indigo-600 font-bold">✓</span>
+                                Satıcılar ve mağazalar arasındaki piyasa fiyat dengesini anlık izleyin.
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="text-indigo-600 font-bold">✓</span>
+                                Pazar yerlerindeki buybox ve listeleme fiyat hareketlerini yakalayın.
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="text-indigo-600 font-bold">✓</span>
+                                Kendi stok ve fiyatlandırma stratejinizi piyasa verilerine dayandırın.
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- FİYAT ALARMI MODAL PENCERESİ -->
+    <!-- ========================================================================= -->
+    <div id="alarm-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 transform transition-all">
+            
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900">Ücretsiz Fiyat Alarmı Kur</h3>
+                </div>
+                <button type="button" id="close-modal-btn" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="alarm-form" class="mt-4 space-y-4">
+                
+                <!-- Ürün Kısa Bilgisi -->
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                    <img id="modal-product-img" src="" alt="Ürün" class="w-12 h-12 object-contain rounded bg-white p-1 border border-slate-200">
+                    <div class="overflow-hidden">
+                        <h4 id="modal-product-title" class="text-xs font-bold text-slate-800 truncate">Ürün Başlığı</h4>
+                        <p class="text-xs text-slate-500">Mevcut En Uygun: <span id="modal-current-price" class="font-bold text-emerald-600">5.499 TL</span></p>
+                    </div>
+                </div>
+
+                <!-- Hedef Fiyat Girişi -->
+                <div>
+                    <label for="target-price-input" class="block text-xs font-semibold text-slate-700 mb-1">
+                        Hedef Fiyatınız (TL)
+                    </label>
+                    <div class="relative">
+                        <input 
+                            type="number" 
+                            id="target-price-input" 
+                            step="1" 
+                            min="1" 
+                            class="w-full pl-3 pr-10 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                            placeholder="Örn: 4999" 
+                            required
+                        >
+                        <span class="absolute right-3 top-2.5 text-xs font-bold text-slate-400">TL</span>
+                    </div>
+
+                    <!-- Hızlı Yüzde Butonları -->
+                    <div class="flex items-center gap-2 mt-2">
+                        <span class="text-[11px] text-slate-500">Hızlı Seçim:</span>
+                        <button type="button" class="quick-discount-btn text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium" data-percent="5">-%5</button>
+                        <button type="button" class="quick-discount-btn text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium" data-percent="10">-%10</button>
+                        <button type="button" class="quick-discount-btn text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium" data-percent="15">-%15</button>
+                    </div>
+                </div>
+
+                <!-- E-posta Adresi (Opsiyonel / Bilgilendirme için) -->
+                <div>
+                    <label for="alert-email-input" class="block text-xs font-semibold text-slate-700 mb-1">
+                        E-posta Adresiniz (Opsiyonel)
+                    </label>
+                    <input 
+                        type="email" 
+                        id="alert-email-input" 
+                        class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                        placeholder="alarm@ornek.com"
+                    >
+                    <p class="text-[11px] text-slate-500 mt-1">Alarmınız ayrıca bu tarayıcının yerel hafızasına (localStorage) kaydedilecektir.</p>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" id="cancel-modal-btn" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 rounded-lg">
+                        Vazgeç
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-semibold rounded-xl shadow-md shadow-blue-500/20 transition-all">
+                        Alarmı Kaydet
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- BİLDİRİM TOAST MESAJI -->
+    <!-- ========================================================================= -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 bg-slate-900 text-white rounded-xl shadow-xl transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none">
+        <span id="toast-icon" class="text-emerald-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+        </span>
+        <span id="toast-message" class="text-xs sm:text-sm font-medium">İşlem başarıyla tamamlandı.</span>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- ALT BİLGİ (FOOTER) -->
+    <!-- ========================================================================= -->
+    <footer class="bg-white border-t border-slate-200 mt-auto py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-xs">
+                        SR
+                    </div>
+                    <span class="text-sm font-bold text-slate-800">Sinyal<span class="text-blue-600">Radar</span></span>
+                    <span class="text-xs text-slate-400">• Ücretsiz Beta Sürümü</span>
+                </div>
+
+                <div class="text-xs text-slate-500 text-center md:text-right space-y-1">
+                    <p>SinyalRadar, alıcılar ve satıcılar için bağımsız bir fiyat analiz ve piyasa takip platformudur.</p>
+                    <p class="text-[11px] text-slate-400">Trendyol ve Hepsiburada ilgili şirketlerin tescilli markalarıdır. Veriler bilgilendirme amaçlı sunulur.</p>
+                </div>
+
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- UYGULAMA JAVASCRIPT KODLARI -->
+    <!-- ========================================================================= -->
+    <script>
+        // =========================================================================
+        // SİNYALRADAR API BAĞLANTI AYARI
+        // İleride Python (FastAPI / Flask / Django) arka plan servisinizi bağlamak için
+        // aşağıdaki API_BASE_URL değişkenine servisinizin adresini yazabilirsiniz.
+        // Boş bırakıldığında (""), sistem otomatik olarak zengin demo/örnek verilerle çalışır.
+        // Örnek: const API_BASE_URL = "https://api.sinyalradar.com";
+        // =========================================================================
+        const API_BASE_URL = "";
+
+        // Sabit Depolama Anahtarı
+        const STORAGE_KEY_ALARMS = "sinyalradar_price_alerts_v1";
+
+        // Global Değişkenler
+        let currentChart = null;
+        let activeProductData = null;
+        let selectedDayRange = 30;
+
+        // ÖRNEK DEMO ÜRÜN VERİTABANI
+        const DEMO_PRODUCTS = {
+            airfryer: {
+                id: "airfryer-philips-xxl",
+                title: "Philips HD9650/90 XXL Avance Collection Airfryer Sıcak Hava Fritözü",
+                category: "Mutfak Elektroniği",
+                brand: "Philips",
+                platform: "Trendyol",
+                platformBadgeClass: "bg-orange-100 text-orange-800",
+                imageUrl: "https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?auto=format&fit=crop&w=300&q=80",
+                originalUrl: "https://www.trendyol.com/philips/hd9650-90-xxl-avance-collection-airfryer-p-123456",
+                sellers: [
+                    {
+                        name: "Philips Türkiye Resmi Satış",
+                        platform: "Trendyol",
+                        platformBadge: "Trendyol",
+                        rating: 9.8,
+                        reviewCount: 4210,
+                        shipping: "Ücretsiz Kargo - Aynı Gün",
+                        price: 5499,
+                        isLowest: true,
+                        link: "#"
+                    },
+                    {
+                        name: "TeknoDünya Yetkili Mağaza",
+                        platform: "Hepsiburada",
+                        platformBadge: "Hepsiburada",
+                        rating: 9.6,
+                        reviewCount: 1840,
+                        shipping: "Ücretsiz Hızlı Kargo",
+                        price: 5649,
+                        isLowest: false,
+                        link: "#"
+                    },
+                    {
+                        name: "Ev Aletleri Express",
+                        platform: "Trendyol",
+                        platformBadge: "Trendyol",
+                        rating: 9.3,
+                        reviewCount: 620,
+                        shipping: "Kargo 39,90 TL",
+                        price: 5790,
+                        isLowest: false,
+                        link: "#"
+                    },
+                    {
+                        name: "Dijital Sepetim Mağazası",
+                        platform: "Hepsiburada",
+                        platformBadge: "Hepsiburada",
+                        rating: 9.1,
+                        reviewCount: 310,
+                        shipping: "Ücretsiz Kargo",
+                        price: 5890,
+                        isLowest: false,
+                        link: "#"
+                    },
+                    {
+                        name: "MegaMarket Trend",
+                        platform: "Trendyol",
+                        platformBadge: "Trendyol",
+                        rating: 8.9,
+                        reviewCount: 154,
+                        shipping: "Ücretsiz Kargo",
+                        price: 6199,
+                        isLowest: false,
+                        link: "#"
+                    }
+                ],
+                priceHistory: generateHistoryData(5499, 6199, -7)
+            },
+            airpods: {
+                id: "apple-airpods-pro-2",
+                title: "Apple AirPods Pro 2. Nesil (MagSafe Şarj Kutulu USB-C)",
+                category: "Ses & Kulaklık",
+                brand: "Apple",
+                platform: "Hepsiburada",
+                platformBadgeClass: "bg-amber-100 text-amber-800",
+                imageUrl: "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=300&q=80",
+                originalUrl: "https://www.hepsiburada.com/apple-airpods-pro-2-nesil-usb-c-p-987654",
+                sellers: [
+                    {
+                        name: "Hepsiburada Resmi Satıcı",
+                        platform: "Hepsiburada",
+                        platformBadge: "Hepsiburada",
+                        rating: 9.9,
+                        reviewCount: 8420,
+                        shipping: "Ücretsiz Yarın Kapında",
+                        price: 7749,
+                        isLowest: true,
+                        link: "#"
+                    },
+                    {
+                        name: "Apple Store Yetkili Bayi",
+                        platform: "Trendyol",
+                        platformBadge: "Trendyol",
+                        rating: 9.7,
+                        reviewCount: 3120,
+                        shipping: "Ücretsiz Kargo",
+                        price: 7899,
+                        isLowest: false,
+                        link: "#"
+                    },
+                    {
+                        name: "Mobil Dünyası",
+                        platform: "Trendyol",
+                        platformBadge: "Trendyol",
+                        rating: 9.4,
+                        reviewCount: 950,
+                        shipping: "Ücretsiz Kargo",
+                        price: 7990,
+                        isLowest: false,
+                        link: "#"
+                    },
+                    {
+                        name: "Akıllı Cihazlar Pazarı",
+                        platform: "Hepsiburada",
+                        platformBadge: "Hepsiburada",
+                        rating: 9.2,
+                        reviewCount: 410,
+                        shipping: "Kargo 29,90 TL",
+                        price: 8199,
+                        isLowest: false,
+                        link: "#"
+                    }
+                ],
+                priceHistory: generateHistoryData(7749, 8399, -5)
+            },
+            dyson: {
+                id: "dyson-v15-detect",
+                title: "Dyson V15 Detect Absolute Şarjlı Dikey Süpürge",
+                category: "Ev Elektroniği",
+                brand: "Dyson",
+                platform: "Trendyol",
+                platformBadgeClass: "bg-orange-100 text-orange-800",
+                imageUrl: "https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=300&q=80",
+                originalUrl: "https://www.trendyol.com/dyson/v15-detect-absolute-kablosuz-supurge-p-554433",
+                sellers: [
+                    {
+                        name: "Dyson Türkiye Resmi Mağaza",
+                        platform: "Trendyol",
+                        platformBadge: "Trendyol",
+                        rating: 9.9,
+                        reviewCount: 5120,
+                        shipping: "Ücretsiz VIP Kargo",
+                        price: 26999,
+                        isLowest: true,
+                        link: "#"
+                    },
+                    {
+                        name: "Premium Ev Gereçleri",
+                        platform: "Hepsiburada",
+                        platformBadge: "Hepsiburada",
+                        rating: 9.7,
+                        reviewCount: 1250,
+                        shipping: "Ücretsiz Kargo",
+                        price: 27499,
+                        isLowest: false,
+                        link: "#"
+                    },
+                    {
+                        name: "TeknoEv Mağazası",
+                        platform: "Trendyol",
+                        platformBadge: "Trendyol",
+                        rating: 9.5,
+                        reviewCount: 680,
+                        shipping: "Ücretsiz Kargo",
+                        price: 27990,
+                        isLowest: false,
+                        link: "#"
+                    },
+                    {
+                        name: "Lüks Yaşam Teknolojileri",
+                        platform: "Hepsiburada",
+                        platformBadge: "Hepsiburada",
+                        rating: 9.1,
+                        reviewCount: 390,
+                        shipping: "Ücretsiz Kargo",
+                        price: 28500,
+                        isLowest: false,
+                        link: "#"
+                    }
+                ],
+                priceHistory: generateHistoryData(26999, 28999, -4)
+            },
+            xiaomi: {
+                id: "xiaomi-robot-s10-plus",
+                title: "Xiaomi Robot Vacuum S10+ Akıllı Moplu Robot Süpürge",
+                category: "Akıllı Ev Gereçleri",
+                brand: "Xiaomi",
+                platform: "Trendyol",
+                platformBadgeClass: "bg-orange-100 text-orange-800",
+                imageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=300&q=80",
+                originalUrl: "https://www.trendyol.com/xiaomi/robot-vacuum-s10-plus-akilli-supurge-p-778899",
+                sellers: [
+                    {
+                        name: "Mi Store Türkiye Yetkili",
+                        platform: "Trendyol",
+                        platformBadge: "Trendyol",
+                        rating: 9.8,
+                        reviewCount: 3620,
+                        shipping: "Ücretsiz Aynı Gün Kargo",
+                        price: 11250,
+                        isLowest: true,
+                        link: "#"
+                    },
+                    {
+                        name: "Robot Dünyası Resmi Bayi",
+                        platform: "Hepsiburada",
+                        platformBadge: "Hepsiburada",
+                        rating: 9.6,
+                        reviewCount: 1450,
+                        shipping: "Ücretsiz Kargo",
+                        price: 11490,
+                        isLowest: false,
+                        link: "#"
+                    },
+                    {
+                        name: "Teknoloji Vadisi Satıcısı",
+                        platform: "Trendyol",
+                        platformBadge: "Trendyol",
+                        rating: 9.3,
+                        reviewCount: 780,
+                        shipping: "Ücretsiz Kargo",
+                        price: 11750,
+                        isLowest: false,
+                        link: "#"
+                    },
+                    {
+                        name: "Ev Aletleri Pazarı",
+                        platform: "Hepsiburada",
+                        platformBadge: "Hepsiburada",
+                        rating: 9.0,
+                        reviewCount: 290,
+                        shipping: "Kargo 45 TL",
+                        price: 11990,
+                        isLowest: false,
+                        link: "#"
+                    }
+                ],
+                priceHistory: generateHistoryData(11250, 12490, -8)
+            }
+        };
+
+        // Son 30 günlük gerçekçi fiyat geçmişi üretici fonksiyonu
+        function generateHistoryData(minPrice, maxPrice, overallChangePercent) {
+            const days = 30;
+            const dates = [];
+            const prices = [];
+            const today = new Date();
+
+            let currentVal = maxPrice;
+            const stepDown = (maxPrice - minPrice) / (days * 0.7);
+
+            for (let i = days - 1; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dayStr = date.toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+                dates.push(dayStr);
+
+                // Gerçekçi piyasa dalgalanması
+                if (i === 0) {
+                    prices.push(minPrice);
+                } else {
+                    const jitter = (Math.random() - 0.45) * ((maxPrice - minPrice) * 0.12);
+                    currentVal = Math.max(minPrice, Math.min(maxPrice, currentVal - (stepDown * (Math.random() * 1.5)) + jitter));
+                    prices.push(Math.round(currentVal / 10) * 10);
+                }
+            }
+
+            return { dates, prices };
+        }
+
+        // Sayfa Yüklendiğinde Başlat
+        document.addEventListener("DOMContentLoaded", () => {
+            initApp();
+        });
+
+        function initApp() {
+            // Varsayılan ürünle başlat (Airfryer)
+            loadProduct(DEMO_PRODUCTS.airfryer);
+
+            // Event Dinleyicilerini Kur
+            setupEventListeners();
+
+            // Kayıtlı alarmları yükle
+            renderSavedAlarms();
+        }
+
+        function setupEventListeners() {
+            // Arama Formu
+            const searchForm = document.getElementById("search-form");
+            const urlInput = document.getElementById("product-url-input");
+            const clearBtn = document.getElementById("clear-input-btn");
+
+            urlInput.addEventListener("input", () => {
+                clearBtn.classList.toggle("hidden", !urlInput.value);
+            });
+
+            clearBtn.addEventListener("click", () => {
+                urlInput.value = "";
+                clearBtn.classList.add("hidden");
+                urlInput.focus();
+            });
+
+            searchForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const url = urlInput.value.trim();
+                if (!url) return;
+                handleUrlSearch(url);
+            });
+
+            // Demo Butonları
+            document.querySelectorAll(".demo-chip").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const key = btn.getAttribute("data-product");
+                    if (DEMO_PRODUCTS[key]) {
+                        urlInput.value = DEMO_PRODUCTS[key].originalUrl;
+                        clearBtn.classList.remove("hidden");
+                        loadProductWithLoading(DEMO_PRODUCTS[key]);
+                    }
+                });
+            });
+
+            // Sıralama Seçimi
+            const sortSelect = document.getElementById("sort-select");
+            sortSelect.addEventListener("change", () => {
+                if (activeProductData) {
+                    renderSellersTable(activeProductData.sellers, sortSelect.value);
+                }
+            });
+
+            // Grafik Gün Filtreleri (7, 14, 30 Gün)
+            document.querySelectorAll(".chart-range-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".chart-range-btn").forEach((b) => {
+                        b.classList.remove("bg-white", "text-blue-700", "shadow-sm", "font-semibold");
+                        b.classList.add("text-slate-600");
+                    });
+                    btn.classList.add("bg-white", "text-blue-700", "shadow-sm", "font-semibold");
+                    btn.classList.remove("text-slate-600");
+
+                    selectedDayRange = parseInt(btn.getAttribute("data-days"), 10);
+                    if (activeProductData) {
+                        updateChart(activeProductData.priceHistory, selectedDayRange);
+                    }
+                });
+            });
+
+            // Modal İşlemleri
+            const createAlarmBtn = document.getElementById("create-alarm-btn");
+            const triggerAlarmBtn = document.getElementById("trigger-alarm-modal-btn");
+            const closeModalBtn = document.getElementById("close-modal-btn");
+            const cancelModalBtn = document.getElementById("cancel-modal-btn");
+            const alarmModal = document.getElementById("alarm-modal");
+            const alarmForm = document.getElementById("alarm-form");
+            const openAlarmsBtn = document.getElementById("open-alarms-btn");
+
+            const openModal = () => {
+                if (!activeProductData) return;
+                document.getElementById("modal-product-img").src = activeProductData.imageUrl;
+                document.getElementById("modal-product-title").innerText = activeProductData.title;
+                const lowest = Math.min(...activeProductData.sellers.map(s => s.price));
+                document.getElementById("modal-current-price").innerText = formatCurrency(lowest);
+                
+                // Hedef fiyat önerisi olarak %5 indirimli fiyat koy
+                const targetInput = document.getElementById("target-price-input");
+                targetInput.value = Math.round(lowest * 0.95);
+
+                alarmModal.classList.remove("hidden");
+            };
+
+            const closeModal = () => {
+                alarmModal.classList.add("hidden");
+            };
+
+            createAlarmBtn.addEventListener("click", openModal);
+            triggerAlarmBtn.addEventListener("click", openModal);
+            closeModalBtn.addEventListener("click", closeModal);
+            cancelModalBtn.addEventListener("click", closeModal);
+            alarmModal.addEventListener("click", (e) => {
+                if (e.target === alarmModal) closeModal();
+            });
+
+            // Modal Hızlı Yüzde Butonları
+            document.querySelectorAll(".quick-discount-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const percent = parseInt(btn.getAttribute("data-percent"), 10);
+                    if (!activeProductData) return;
+                    const lowest = Math.min(...activeProductData.sellers.map(s => s.price));
+                    const targetVal = Math.round(lowest * (1 - percent / 100));
+                    document.getElementById("target-price-input").value = targetVal;
+                });
+            });
+
+            // Alarm Kaydetme Formu
+            alarmForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const targetPrice = parseFloat(document.getElementById("target-price-input").value);
+                const email = document.getElementById("alert-email-input").value.trim();
+
+                if (!targetPrice || targetPrice <= 0) {
+                    showToast("Lütfen geçerli bir hedef fiyat girin.", "warning");
+                    return;
+                }
+
+                saveAlarm(activeProductData, targetPrice, email);
+                closeModal();
+                showToast("Fiyat alarmınız başarıyla kaydedildi! Bildirimler tarayıcınızda aktif.", "success");
+            });
+
+            // Alarmlarım Butonu
+            openAlarmsBtn.addEventListener("click", () => {
+                const alarmsSection = document.getElementById("alarms-section");
+                alarmsSection.scrollIntoView({ behavior: "smooth" });
+            });
+        }
+
+        // URL ile Arama Mantığı (İster Python API, ister zengin fallback parser)
+        async function handleUrlSearch(url) {
+            showLoading(true);
+
+            // 1. Durum: Eğer kullanıcı gerçek bir Python API backend URL'si tanımladıysa oraya istek at
+            if (API_BASE_URL && API_BASE_URL.trim() !== "") {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/analyze`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ url: url })
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        showLoading(false);
+                        loadProduct(data);
+                        showToast("Piyasa fiyatları canlı servisten güncellendi.", "success");
+                        return;
+                    }
+                } catch (err) {
+                    console.warn("API_BASE_URL servisine ulaşılamadı, demo simülasyonuna geçiliyor:", err);
+                }
+            }
+
+            // 2. Durum: Demo Veri / Akıllı Simülasyon
+            setTimeout(() => {
+                showLoading(false);
+                let matchedProduct = null;
+
+                const lowerUrl = url.toLowerCase();
+                if (lowerUrl.includes("airfryer") || lowerUrl.includes("hd9650") || lowerUrl.includes("fritoz")) {
+                    matchedProduct = DEMO_PRODUCTS.airfryer;
+                } else if (lowerUrl.includes("airpods") || lowerUrl.includes("kulaklik") || lowerUrl.includes("apple")) {
+                    matchedProduct = DEMO_PRODUCTS.airpods;
+                } else if (lowerUrl.includes("dyson") || lowerUrl.includes("v15") || lowerUrl.includes("supurge")) {
+                    matchedProduct = DEMO_PRODUCTS.dyson;
+                } else if (lowerUrl.includes("xiaomi") || lowerUrl.includes("robot") || lowerUrl.includes("s10")) {
+                    matchedProduct = DEMO_PRODUCTS.xiaomi;
+                } else {
+                    // Kullanıcı özel rastgele bir Trendyol / Hepsiburada linki yapıştırdıysa dinamik ürün nesnesi türet
+                    matchedProduct = generateDynamicProductFromUrl(url);
+                }
+
+                loadProduct(matchedProduct);
+                showToast("Ürün başarıyla analiz edildi ve piyasa fiyatları listelendi.", "success");
+                
+                const resultSection = document.getElementById("result-section");
+                resultSection.scrollIntoView({ behavior: "smooth" });
+            }, 800);
+        }
+
+        // Dinamik URL Çözümleyici (Bilinmeyen linkler için)
+        function generateDynamicProductFromUrl(rawUrl) {
+            let platformName = "Pazar Yeri";
+            let platformBadgeClass = "bg-blue-100 text-blue-800";
+            let basePrice = 3450;
+
+            if (rawUrl.includes("trendyol.com")) {
+                platformName = "Trendyol";
+                platformBadgeClass = "bg-orange-100 text-orange-800";
+            } else if (rawUrl.includes("hepsiburada.com")) {
+                platformName = "Hepsiburada";
+                platformBadgeClass = "bg-amber-100 text-amber-800";
+            }
+
+            // URL path'inden anlamlı bir başlık türet
+            let slug = "Analiz Edilen Ürün";
+            try {
+                const parsedUrl = new URL(rawUrl);
+                const segments = parsedUrl.pathname.split("/").filter(Boolean);
+                if (segments.length > 0) {
+                    const lastSegment = segments[segments.length - 1];
+                    slug = decodeURIComponent(lastSegment)
+                        .replace(/-p-\d+/gi, "")
+                        .replace(/[_-]/g, " ")
+                        .split(" ")
+                        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                        .join(" ");
+                }
+            } catch (e) {
+                slug = "Pazar Yeri Ürün İncelemesi";
+            }
+
+            return {
+                id: "dyn-" + Date.now(),
+                title: slug.length > 4 ? slug : "Piyasa Takip Ürünü (Özel Bağlantı)",
+                category: "Genel Kategori",
+                brand: "Pazar Yeri Satıcıları",
+                platform: platformName,
+                platformBadgeClass: platformBadgeClass,
+                imageUrl: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=300&q=80",
+                originalUrl: rawUrl,
+                sellers: [
+                    {
+                        name: "En Uygun Pazar Yeri Mağazası",
+                        platform: platformName,
+                        platformBadge: platformName,
+                        rating: 9.7,
+                        reviewCount: 1420,
+                        shipping: "Ücretsiz Kargo",
+                        price: basePrice,
+                        isLowest: true,
+                        link: rawUrl
+                    },
+                    {
+                        name: "Merkez Dağıtım Mağazası",
+                        platform: platformName === "Trendyol" ? "Hepsiburada" : "Trendyol",
+                        platformBadge: platformName === "Trendyol" ? "Hepsiburada" : "Trendyol",
+                        rating: 9.4,
+                        reviewCount: 630,
+                        shipping: "Hızlı Kargo",
+                        price: Math.round(basePrice * 1.06),
+                        isLowest: false,
+                        link: "#"
+                    },
+                    {
+                        name: "Online Pazar Elektronik",
+                        platform: platformName,
+                        platformBadge: platformName,
+                        rating: 9.1,
+                        reviewCount: 310,
+                        shipping: "Kargo 29,90 TL",
+                        price: Math.round(basePrice * 1.12),
+                        isLowest: false,
+                        link: "#"
+                    }
+                ],
+                priceHistory: generateHistoryData(basePrice, Math.round(basePrice * 1.15), -6)
+            };
+        }
+
+        function showLoading(show) {
+            const loadingSec = document.getElementById("loading-section");
+            const resultSec = document.getElementById("result-section");
+            if (show) {
+                loadingSec.classList.remove("hidden");
+                resultSec.classList.add("hidden");
+            } else {
+                loadingSec.classList.add("hidden");
+                resultSec.classList.remove("hidden");
+            }
+        }
+
+        function loadProductWithLoading(productData) {
+            showLoading(true);
+            setTimeout(() => {
+                showLoading(false);
+                loadProduct(productData);
+                const resultSection = document.getElementById("result-section");
+                resultSection.scrollIntoView({ behavior: "smooth" });
+            }, 400);
+        }
+
+        // Ürün Verilerini UI Üzerine Yansıt
+        function loadProduct(data) {
+            activeProductData = data;
+
+            // Görseller ve Bilgiler
+            document.getElementById("product-image").src = data.imageUrl;
+            document.getElementById("product-title").innerText = data.title;
+            document.getElementById("product-brand").innerText = data.brand;
+            document.getElementById("product-category").innerText = data.category;
+            
+            const badge = document.getElementById("product-platform-badge");
+            badge.innerText = data.platform;
+            badge.className = `px-2 py-0.5 rounded text-xs font-semibold ${data.platformBadgeClass || "bg-blue-100 text-blue-800"}`;
+
+            document.getElementById("seller-count").innerText = data.sellers.length;
+            document.getElementById("product-outlink").href = data.originalUrl;
+
+            // Fiyat İstatistikleri
+            const prices = data.sellers.map(s => s.price);
+            const lowestPrice = Math.min(...prices);
+            const highestPrice = Math.max(...prices);
+            const avgPrice = Math.round(prices.reduce((a, b) => a + b, 0) / prices.length);
+
+            document.getElementById("product-best-price").innerText = formatCurrency(lowestPrice);
+            document.getElementById("product-max-price").innerText = formatCurrency(highestPrice);
+
+            document.getElementById("stat-min-price").innerText = formatCurrency(lowestPrice);
+            document.getElementById("stat-avg-price").innerText = formatCurrency(avgPrice);
+            document.getElementById("stat-max-price").innerText = formatCurrency(highestPrice);
+
+            // Tabloyu Oluştur
+            const sortVal = document.getElementById("sort-select").value;
+            renderSellersTable(data.sellers, sortVal);
+
+            // Grafiği Oluştur / Güncelle
+            updateChart(data.priceHistory, selectedDayRange);
+        }
+
+        // Satıcı Tablosunu Çiz
+        function renderSellersTable(sellers, sortKey = "price-asc") {
+            const tbody = document.getElementById("sellers-table-body");
+            tbody.innerHTML = "";
+
+            // Sıralama
+            const sorted = [...sellers].sort((a, b) => {
+                if (sortKey === "price-asc") return a.price - b.price;
+                if (sortKey === "price-desc") return b.price - a.price;
+                if (sortKey === "rating-desc") return b.rating - a.rating;
+                return 0;
+            });
+
+            const lowestPrice = Math.min(...sellers.map(s => s.price));
+
+            sorted.forEach((seller) => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50/80 transition-colors";
+
+                const isLowest = seller.price === lowestPrice;
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 sm:px-6 font-medium text-slate-900">
+                        <div class="flex items-center gap-2">
+                            <span>${escapeHtml(seller.name)}</span>
+                            ${isLowest ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-800 border border-emerald-200">En Uygun</span>' : ''}
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${seller.platform === 'Trendyol' ? 'bg-orange-50 text-orange-700 border border-orange-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                            ${escapeHtml(seller.platform)}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="flex items-center gap-1">
+                            <span class="font-bold text-slate-800">${seller.rating}</span>
+                            <span class="text-amber-500 text-xs">★</span>
+                            <span class="text-[11px] text-slate-400">(${seller.reviewCount})</span>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-600">
+                        ${escapeHtml(seller.shipping)}
+                    </td>
+                    <td class="py-3.5 px-4 font-bold ${isLowest ? 'text-emerald-600 text-base' : 'text-slate-800'}">
+                        ${formatCurrency(seller.price)}
+                    </td>
+                    <td class="py-3.5 px-4 sm:px-6 text-right">
+                        <a href="${escapeHtml(seller.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg ${isLowest ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} transition-colors">
+                            <span>Mağazaya Git</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </a>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Chart.js 30 Günlük Fiyat Geçmişi Çizimi
+        function updateChart(historyData, daysLimit = 30) {
+            const ctx = document.getElementById("priceHistoryChart").getContext("2d");
+
+            const total = historyData.dates.length;
+            const startIndex = Math.max(0, total - daysLimit);
+            const slicedDates = historyData.dates.slice(startIndex);
+            const slicedPrices = historyData.prices.slice(startIndex);
+
+            if (currentChart) {
+                currentChart.destroy();
+            }
+
+            // Gradyan Dolgu
+            const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+            gradient.addColorStop(0, "rgba(37, 99, 235, 0.25)");
+            gradient.addColorStop(1, "rgba(37, 99, 235, 0.0)");
+
+            currentChart = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: slicedDates,
+                    datasets: [{
+                        label: "Piyasa Fiyatı (TL)",
+                        data: slicedPrices,
+                        borderColor: "#2563eb",
+                        borderWidth: 2.5,
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.35,
+                        pointBackgroundColor: "#2563eb",
+                        pointBorderColor: "#ffffff",
+                        pointBorderWidth: 2,
+                        pointRadius: slicedPrices.length > 15 ? 3 : 5,
+                        pointHoverRadius: 6,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: "#0f172a",
+                            padding: 10,
+                            titleFont: { size: 12, family: "Inter" },
+                            bodyFont: { size: 13, weight: "bold", family: "Inter" },
+                            callbacks: {
+                                label: function(context) {
+                                    return " Piyasa Fiyatı: " + formatCurrency(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: { size: 10, family: "Inter" },
+                                color: "#64748b",
+                                maxRotation: 0,
+                                autoSkip: true,
+                                maxTicksLimit: 7
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: "#f1f5f9"
+                            },
+                            ticks: {
+                                font: { size: 10, family: "Inter" },
+                                color: "#64748b",
+                                callback: function(val) {
+                                    return val.toLocaleString("tr-TR") + " ₺";
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // LOCALSTORAGE FİYAT ALARMI YÖNETİMİ
+        // =========================================================================
+        function getSavedAlarms() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_ALARMS);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error("Alarmlar okunurken hata:", e);
+                return [];
+            }
+        }
+
+        function saveAlarm(product, targetPrice, email = "") {
+            const alarms = getSavedAlarms();
+            const lowestPrice = Math.min(...product.sellers.map(s => s.price));
+
+            const newAlarm = {
+                id: "alarm_" + Date.now(),
+                productId: product.id,
+                title: product.title,
+                imageUrl: product.imageUrl,
+                platform: product.platform,
+                currentPrice: lowestPrice,
+                targetPrice: targetPrice,
+                email: email,
+                createdAt: new Date().toLocaleDateString("tr-TR"),
+                reached: lowestPrice <= targetPrice
+            };
+
+            // Varsa aynı ürünün eski alarmını güncelle veya yeni ekle
+            const existingIndex = alarms.findIndex(a => a.productId === product.id);
+            if (existingIndex > -1) {
+                alarms[existingIndex] = newAlarm;
+            } else {
+                alarms.unshift(newAlarm);
+            }
+
+            try {
+                localStorage.setItem(STORAGE_KEY_ALARMS, JSON.stringify(alarms));
+            } catch (e) {
+                console.error("Alarm kaydedilemedi:", e);
+            }
+
+            renderSavedAlarms();
+        }
+
+        function deleteAlarm(alarmId) {
+            let alarms = getSavedAlarms();
+            alarms = alarms.filter(a => a.id !== alarmId);
+            try {
+                localStorage.setItem(STORAGE_KEY_ALARMS, JSON.stringify(alarms));
+            } catch (e) {
+                console.error("Alarm silinemedi:", e);
+            }
+            renderSavedAlarms();
+            showToast("Fiyat alarmı silindi.", "info");
+        }
+
+        function renderSavedAlarms() {
+            const alarms = getSavedAlarms();
+            const container = document.getElementById("alarms-container");
+            const noAlarmsState = document.getElementById("no-alarms-state");
+            const countBadge = document.getElementById("alarm-count-badge");
+            const savedBadge = document.getElementById("saved-alarms-badge");
+
+            // Rozet sayıları
+            if (alarms.length > 0) {
+                countBadge.innerText = alarms.length;
+                countBadge.classList.remove("hidden");
+                savedBadge.innerText = `${alarms.length} Aktif Alarm`;
+                noAlarmsState.classList.add("hidden");
+                container.classList.remove("hidden");
+            } else {
+                countBadge.classList.add("hidden");
+                savedBadge.innerText = "0 Aktif Alarm";
+                noAlarmsState.classList.remove("hidden");
+                container.classList.add("hidden");
+                container.innerHTML = "";
+                return;
+            }
+
+            container.innerHTML = "";
+
+            alarms.forEach(alarm => {
+                const card = document.createElement("div");
+                card.className = "bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow";
+
+                const isTargetReached = alarm.currentPrice <= alarm.targetPrice;
+                const diff = alarm.currentPrice - alarm.targetPrice;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${alarm.platform === 'Trendyol' ? 'bg-orange-50 text-orange-700' : 'bg-amber-50 text-amber-700'}">
+                                ${escapeHtml(alarm.platform)}
+                            </span>
+                            <span class="text-[11px] ${isTargetReached ? 'text-emerald-700 font-bold bg-emerald-50 border border-emerald-200' : 'text-blue-700 bg-blue-50 border border-blue-200'} px-2 py-0.5 rounded-full">
+                                ${isTargetReached ? '🎉 Hedefe Ulaştı!' : '⏳ Takipte'}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-3 my-2">
+                            <img src="${escapeHtml(alarm.imageUrl)}" alt="Ürün" class="w-12 h-12 object-contain rounded bg-slate-50 p-1 border border-slate-200 flex-shrink-0">
+                            <div class="overflow-hidden">
+                                <h4 class="text-xs font-bold text-slate-900 truncate" title="${escapeHtml(alarm.title)}">
+                                    ${escapeHtml(alarm.title)}
+                                </h4>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Eklenme: ${alarm.createdAt}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 my-3 p-2.5 rounded-lg bg-slate-50 text-center">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Mevcut Fiyat</span>
+                                <span class="text-xs font-bold text-slate-800">${formatCurrency(alarm.currentPrice)}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Hedef Fiyat</span>
+                                <span class="text-xs font-bold text-emerald-600">${formatCurrency(alarm.targetPrice)}</span>
+                            </div>
+                        </div>
+
+                        <p class="text-[11px] text-slate-500">
+                            ${isTargetReached 
+                                ? '<span class="text-emerald-600 font-medium">Hedeflenen fiyat seviyesine ulaşıldı, alım için uygun an!</span>' 
+                                : `Hedefe ulaşmak için <span class="font-semibold text-slate-700">${formatCurrency(diff)}</span> daha indirim bekleniyor.`}
+                        </p>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <button type="button" class="delete-alarm-btn text-xs text-rose-600 hover:text-rose-800 font-medium inline-flex items-center gap-1" data-id="${alarm.id}">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                            <span>Alarmı Sil</span>
+                        </button>
+                        <span class="text-[10px] text-slate-400">${alarm.email ? escapeHtml(alarm.email) : 'Tarayıcı Hafızası'}</span>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            // Silme butonlarını dinle
+            document.querySelectorAll(".delete-alarm-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const id = btn.getAttribute("data-id");
+                    deleteAlarm(id);
+                });
+            });
+        }
+
+        // =========================================================================
+        // YARDIMCI FONKSİYONLAR
+        // =========================================================================
+        function formatCurrency(val) {
+            return Number(val).toLocaleString("tr-TR") + " TL";
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        let toastTimeout;
+        function showToast(message, type = "success") {
+            const toast = document.getElementById("toast");
+            const msgEl = document.getElementById("toast-message");
+            const iconEl = document.getElementById("toast-icon");
+
+            msgEl.innerText = message;
+
+            if (type === "success") {
+                iconEl.className = "text-emerald-400";
+                iconEl.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
+            } else if (type === "warning") {
+                iconEl.className = "text-amber-400";
+                iconEl.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+            } else {
+                iconEl.className = "text-blue-400";
+                iconEl.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+            }
+
+            toast.classList.remove("translate-y-20", "opacity-0", "pointer-events-none");
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add("translate-y-20", "opacity-0", "pointer-events-none");
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
